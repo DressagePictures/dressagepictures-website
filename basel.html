@@ -35,6 +35,7 @@ main{max-width:860px;margin:0 auto;padding:16px 20px 60px}
 .tix.none{color:var(--none);border-color:var(--none)}
 .tag{display:inline-block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#16120a;background:var(--gold);border-radius:4px;padding:2px 6px;margin-left:8px;vertical-align:middle}
 footer{max-width:860px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font-size:12.5px}
+.trav{font-size:13px;margin:0 0 6px}
 </style>
 </head>
 <body>
@@ -46,10 +47,10 @@ footer{max-width:860px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font-
 </header>
 <nav><div class="tabs" id="tabs"></div></nav>
 <main id="list"></main>
-<footer>Written by Johnny Lamm. Last updated <span id="upd"></span>. Ticket key: "through Johnny" is one order under the Dressage email; "each under own email" means Johnny, Corina and Analiza each hold their own confirmation.</footer>
+<footer>Written by Johnny Lamm. Last updated <span id="upd"></span>. Distances are straight-line from Casa Sobe; drive times and Uber fares are rough estimates for Art Week traffic, not live quotes. Within each day, investor rooms come first, then nearest first. Ticket key: "through Johnny" is one order under the Dressage email; "each under own email" means Johnny, Corina and Analiza each hold their own confirmation.</footer>
 <script>
 /* EDIT HERE: one entry per event. s = ok | pend | none. top = investor priority. */
-var UPDATED = "Nov 30, 2026, 6:35 PM PT";
+var UPDATED = "Nov 30, 2026, 6:45 PM PT";
 var DAYS = [
  {id:"tue", label:"Tue Dec 1", note:"We arrive at 6:00 PM. Faena first; Rubell only if its ticket shows it running past 8:00."},
  {id:"wed", label:"Wed Dec 2", note:"Best investor day. Gaingels at 6:00 is the priority. Corina is at the NDA EBOTAN launch from 6:00."},
@@ -88,6 +89,8 @@ var EVENTS = [
  {d:"fri",t:"6:00 - 9:00 PM",n:"303 Studio Special Reception",a:"Celia's Kitchen, 146 Biscayne Blvd, Miami",w:"One Love Art's evening reception for the FRONTERA exhibition.",x:"Johnny approved; Corina and Analiza check email",s:"ok"},
  {d:"fri",t:"7:00 - 11:00 PM",n:"The Ultimate Networking Experience & Gala",a:"2516 NW 2nd Ave, Miami",w:"Networking gala in Wynwood.",x:"Confirmed: Johnny and Corina on one order, Analiza on her own",s:"ok",top:1}
 ];
+var DIST = [["601 Washington",0.1,"a 2-minute walk"],["Ocean Dr & 12th",0.4,"an 8-minute walk"],["669 Lincoln Ln",1.0,"about 6-12 min by car, Uber roughly $9-14"],["1671 Collins",1.0,"about 6-12 min by car, Uber roughly $9-14"],["420 Lincoln Rd",1.3,"about 7-14 min by car, Uber roughly $10-15"],["2100 Park Ave",1.4,"about 8-15 min by car, Uber roughly $10-16"],["3201 Collins",2.1,"about 10-18 min by car, Uber roughly $12-18"],["146 Biscayne",3.5,"about 15-30 min by car, Uber roughly $18-30"],["600 Biscayne",3.5,"about 15-30 min by car, Uber roughly $18-30"],["1900 N Bayshore",3.6,"about 15-30 min by car, Uber roughly $18-30"],["1395 Brickell",3.8,"about 20-35 min by car, Uber roughly $20-34"],["30 SW 12th",3.9,"about 20-35 min by car, Uber roughly $20-34"],["2335 N Miami",4.1,"about 20-35 min by car, Uber roughly $20-34"],["2516 NW 2nd",4.5,"about 20-40 min by car, Uber roughly $22-36"],["690 NE 56th",4.6,"about 20-35 min by car, Uber roughly $22-36"],["2700 SW 3rd",5.0,"about 25-40 min by car, Uber roughly $24-38"],["1100 NW 23rd",5.3,"about 25-40 min by car, Uber roughly $24-40"],["350 NE 75th",5.8,"about 25-45 min by car, Uber roughly $26-42"]];
+function travel(a){for(var i=0;i<DIST.length;i++){if(a&&a.indexOf(DIST[i][0])>=0)return DIST[i];}return null;}
 function el(tag, cls, text){var e=document.createElement(tag); if(cls)e.className=cls; if(text!=null)e.textContent=text; return e;}
 var current = "tue";
 try{ var d=new Date(); var map={2:"wed",3:"thu",4:"fri"}; if(d.getFullYear()===2026&&d.getMonth()===11&&map[d.getDate()]) current=map[d.getDate()]; }catch(e){}
@@ -97,11 +100,12 @@ function render(){
   var list=document.getElementById("list"); list.replaceChildren();
   var day=DAYS.filter(function(x){return x.id===current;})[0];
   list.appendChild(el("p","note",day.note));
-  EVENTS.filter(function(e){return e.d===current;}).forEach(function(e){
+  EVENTS.filter(function(e){return e.d===current;}).map(function(e){e.k=travel(e.a);return e;}).sort(function(x,y){return (y.top||0)-(x.top||0)||((x.k?x.k[1]:99)-(y.k?y.k[1]:99));}).forEach(function(e){
     var c=el("article","ev"+(e.top?" top":""));
     c.appendChild(el("p","time",e.t));
     var h=el("h2",null,e.n); if(e.top) h.appendChild(el("span","tag","Investors")); c.appendChild(h);
     if(e.a){ var p=el("p","where"); var a=el("a",null,e.a); a.href="https://www.google.com/maps/search/"+encodeURIComponent(e.a); p.appendChild(a); c.appendChild(p); }
+    if(e.k){c.appendChild(el("p","trav",e.k[1].toFixed(1)+" mi from Casa Sobe, "+e.k[2]));}
     c.appendChild(el("p","what",e.w));
     c.appendChild(el("span","tix "+e.s,e.x));
     list.appendChild(c);
